@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогоднее сердце</title>
+<meta name="description" content="Открой, это тебе">
+<meta property="og:title" content="С Новым 2027 годом!">
+<meta property="og:description" content="Открой, это тебе">
+<meta name="theme-color" content="#14000b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff2b55' d='M16 28C4 19 2 13 4 8c2-5 9-5 12 0 3-5 10-5 12 0 2 5 0 11-12 20z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Manrope:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#14000b;color:#fff;font:16px/1.4 Manrope,system-ui,sans-serif}
+#bg,#hot,#gl,#code{position:fixed;inset:0}
+#bg{background:radial-gradient(circle at 50% 44%,#b3044f 0,#8d0342 30%,#3f0320 62%,#14000b 100%)}
+#hot{background:radial-gradient(circle at 50% 46%,#ff6f96 0,#d42560 34%,#8d0c40 75%,#5a0529 100%);opacity:0}
+#gl{width:100%;height:100%;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#code{margin:0;padding:24px 20px;background:#0b0f14;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#c9d4df;white-space:pre;overflow:hidden}
+#code i{font-style:normal;color:#ff7aa2}#code b{font-weight:400;color:#ffd479}#code u{text-decoration:none;color:#6f8294}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 50%,#0b0f14f2 0,#0b0f14b8 45%,#0b0f1455 100%);transition:opacity .6s,visibility .6s}
+#title{margin:0;padding:0 24px;text-align:center;font-size:clamp(22px,5.6vw,38px);line-height:1.3;font-weight:500;text-wrap:balance}
+#cap{position:fixed;left:0;right:0;bottom:104px;text-align:center;padding:0 16px;pointer-events:none;text-shadow:0 2px 18px #3a001c,0 0 4px #3a001c}
+#cap p{margin:0;font:italic 600 clamp(30px,7.6vw,46px)/1.15 "Cormorant Garamond",Georgia,serif}
+#cap small{display:block;margin-top:4px;font-size:14px;color:#ffd3df}
+#cap.end p{font-size:clamp(36px,9.6vw,64px);color:#ffe9b8}
+#cap.end small{font:italic 600 clamp(22px,5.4vw,32px)/1.2 "Cormorant Garamond",Georgia,serif;color:#fff}
+#nav{position:fixed;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:10px;padding:0 16px;transition:opacity .5s,visibility .5s}
+.off{opacity:0!important;visibility:hidden}
+.btn{min-height:48px;padding:0 22px;border:1px solid #ffffff66;border-radius:24px;background:#2a0016b0;color:#fff;font:500 16px Manrope,system-ui,sans-serif;cursor:pointer}
+.btn.main{background:#ffe9b8;border-color:#ffe9b8;color:#4a0326}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn{white-space:nowrap}@media(max-width:380px){.btn{padding:0 16px;font-size:15px}#cap.end p{font-size:29px}}
+[hidden]{display:none!important}
+@media(max-height:480px){#gate{gap:16px}#nav{bottom:12px}#cap{bottom:70px}#cap p{font-size:28px}#cap.end p{font-size:32px}#cap.end small{font-size:20px;margin:0}.btn{min-height:44px}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="hot"></div>
+<canvas id="gl" aria-label="Сердце из признаний в любви на разных языках"></canvas>
+<pre id="code" aria-hidden="true"></pre>
+<div id="cap"><p></p><small></small></div>
+<div id="nav" class="off"><button id="back" class="btn" type="button" hidden>К сердцу</button><button id="go" class="btn main" type="button">Заглянуть внутрь</button></div>
+<div id="gate"><h1 id="title">Как программисты признаются в любви под Новый год?</h1><button id="open" class="btn main" type="button">Открыть</button></div>
+<script>
+{
+// ===== МУЗЫКА =====
+// Положите трек рядом с index.html и впишите сюда его имя.
+// Имя должно совпадать точно, включая большие и маленькие буквы.
+// Если такого файла нет, играет встроенная мелодия.
+const MUSIC='music.mp3';
+
+// ===== Тексты: всё, что хочется поменять, лежит здесь =====
+const FINAL=['С Новым 2027 годом!','Я тебя люблю'];
+const WORDS=[['Я тебя люблю','Русский'],['Туро дӯст медорам','Тоҷикӣ'],['I love you','English'],['Je t’aime','Français'],['Te amo','Español'],['Ti amo','Italiano'],['Ich liebe dich','Deutsch'],['أحبك','العربية'],['愛してる','日本語'],['我爱你','中文'],['사랑해','한국어'],['دوستت دارم','فارسی'],['Seni seviyorum','Türkçe'],['Мен сені сүйемін','Қазақша'],['Men seni sevaman','O‘zbekcha'],['Мин сине яратам','Татарча'],['Səni sevirəm','Azərbaycanca'],['Ես քեզ սիրում եմ','Հայերեն'],['მიყვარხარ','ქართული'],['Eu te amo','Português'],['Kocham cię','Polski'],['Miluji tě','Čeština'],['Обичам те','Български'],['Te iubesc','Română'],['Szeretlek','Magyar'],['Σ’ αγαπώ','Ελληνικά'],['Jag älskar dig','Svenska'],['Jeg elsker deg','Norsk'],['Minä rakastan sinua','Suomi'],['Ma armastan sind','Eesti'],['Es tevi mīlu','Latviešu'],['Aš tave myliu','Lietuvių'],['Ik hou van jou','Nederlands'],['Nakupenda','Kiswahili'],['Aku cinta kamu','Indonesia'],['ฉันรักคุณ','ไทย'],['Я цябе кахаю','Беларуская'],['Я тебе кохаю','Українська']];
+const $=i=>document.getElementById(i),cv=$('gl'),cap=$('cap'),cp=cap.children[0],cs=cap.children[1];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+let sd=7;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ===== Заставка с кодом =====
+const SRC=`<u>&lt;!DOCTYPE html&gt;</u>
+<i>&lt;script&gt;</i>
+<u>// heart_2027.html</u>
+<i>const</i> you = <b>'единственная причина'</b>;
+<i>const</i> words = languages.<i>map</i>(l =&gt; l.love);
+
+<i>function</i> heart(t) {
+  <i>const</i> x = <b>16</b> * sin(t) ** <b>3</b>;
+  <i>const</i> y = <b>13</b> * cos(t) - <b>5</b> * cos(<b>2</b>*t)
+          - <b>2</b> * cos(<b>3</b>*t) - cos(<b>4</b>*t);
+  <i>return</i> [x, y];
+}
+
+<i>for</i> (<i>const</i> w <i>of</i> words) {
+  w.position = heart(random() * TAU);
+  w.color = <b>'crimson'</b>;
+}
+
+snow.<i>fall</i>({ speed: <b>'slow'</b> });
+garland.<i>light</i>(<b>'gold'</b>);
+
+<i>while</i> (<b>true</b>) {
+  love(you);
+  <i>if</i> (clock === <b>'00:00'</b>) wish(<b>2027</b>);
+}
+<i>&lt;/script&gt;</i>`.split('\n');
+let shown=-1;
+
+// ===== Геометрия сердца =====
+const D=8.5,hx=t=>16*Math.sin(t)**3,hy=t=>13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+const N=1400,W=[],cum=[];let tot=0;
+for(let i=0;i<720;i++){const a=i/720*6.28318,b=(i+1)/720*6.28318;tot+=Math.abs(hx(a)*hy(b)-hx(b)*hy(a));cum.push(tot)}
+const pickT=()=>{const q=R()*tot;let i=0;while(cum[i]<q)i++;return(i+R())/720*6.28318};
+const PAL=[[1,.17,.33],[1,.17,.33],[.86,.07,.27],[1,.42,.56],[1,.62,.71],[1,.84,.88]];
+// языки раздаются поровну, перемешанными колодами по 38
+let deck=[];const lang=i=>{if(i<WORDS.length)return i;if(!deck.length){deck=WORDS.map((_,k)=>k);for(let k=deck.length-1;k;k--){const j=R()*(k+1)|0;[deck[k],deck[j]]=[deck[j],deck[k]]}}return deck.pop()};
+for(let i=0;i<N;i++){
+  const t=pickT(),r=Math.sqrt(R()),dep=R()<.8?1:R(),z=(R()<.5?-1:1)*D*Math.sqrt(1-r*r)*dep;
+  const x=hx(t)*r*.94,y=hy(t)*r;
+  let cx=(R()*2-1)*36,cy=(R()*2-1)*42,cz=-28+R()*35;
+  if(i<WORDS.length){cx*=.6;cy*=.65;cz=1+R()*4} // эти слова листает кнопка «Следующий язык»
+  // «снег» лежит на верхних словах сердца
+  const top=y-(9.6-.035*(Math.abs(x)-7)**2);
+  const snow=top>-.6+R()*2.2;
+  W.push({w:lang(i),x:y>4?x+Math.sign(x)*Math.max(0,3.2-Math.abs(x))*.8:x,y:y>4?4+(y-4)*1.4:y,z,cx,cy,cz,k:0,d:R(),v:(R()<.5?-1:1)*(5+R()*13),s:.82+R()*.4,c:snow?[1,.97,.98]:PAL[R()*PAL.length|0],tw:R()*6.28,snow});
+}
+// Гирлянда: спираль по поверхности
+const tab=[];for(let i=0;i<2000;i++){const t=i/2000*6.28318,x=hx(t),y=hy(t);tab.push([Math.atan2(y,x),Math.hypot(x,y)])}
+tab.sort((a,b)=>a[0]-b[0]);
+const rad=a=>{let l=0,h=tab.length-1;while(l<h){const m=l+h>>1;tab[m][0]<a?l=m+1:h=m}return tab[l][1]};
+const LAMPS=[];
+for(let i=0;i<120;i++){const k=i/119,y=mix(4.2,-14.5,k),a=k*6.28318*4.5;let q=0;
+  for(;q<18;q+=.1){const x=Math.cos(a)*q,z=Math.sin(a)*q;if((x*x+y*y)/rad(Math.atan2(y,x))**2+z*z/(D*D)>1)break}
+  q+=.35;LAMPS.push({x:Math.cos(a)*q,y:y-.5*Math.sin(i*1.05)**2,z:Math.sin(a)*q,p:i%3*2.09})}
+const FL=[];for(let i=0;i<170;i++)FL.push({x:R(),y:R(),z:R(),s:.22+R()*.5,v:.6+R(),p:R()*6.28,k:R()<.3});
+
+// ===== WebGL =====
+const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
+const CW=512,CH=102,AT=2048,uv=[];let dot,flake;
+function atlas(){
+  const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  const cell=i=>[(i%4)*CW,(i/4|0)*CH];
+  WORDS.forEach(([t],i)=>{const[x,y]=cell(i);let f=66;const F=()=>g.font=`italic 600 ${f}px "Cormorant Garamond",Georgia,"Noto Serif",serif`;F();
+    let w=g.measureText(t).width;if(w>CW-16){f*=(CW-16)/w;F();w=CW-16}
+    g.fillText(t,x+CW/2,y+CH/2);const p=w+12;uv[i]=[(x+CW/2-p/2)/AT,y/AT,p/AT,CH/AT,p/CH]});
+  let[x,y]=cell(WORDS.length);const G=g.createRadialGradient(x+51,y+51,0,x+51,y+51,48);
+  G.addColorStop(0,'#fff');G.addColorStop(.22,'#fffc');G.addColorStop(.45,'#fff4');G.addColorStop(1,'#fff0');g.fillStyle=G;g.fillRect(x,y,CH,CH);dot=[x/AT,y/AT,CH/AT,CH/AT,1];
+  [x,y]=cell(WORDS.length+1);g.save();g.translate(x+51,y+51);g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';
+  for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-42);g.moveTo(-12,-36);g.lineTo(0,-25);g.lineTo(12,-36);g.moveTo(-9,-22);g.lineTo(0,-13);g.lineTo(9,-22);g.stroke();g.rotate(Math.PI/3)}g.restore();
+  flake=[x/AT,y/AT,CH/AT,CH/AT,1];
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+}
+const MAX=N+LAMPS.length*2+FL.length,buf=new Float32Array(MAX*13),out=new Float32Array(MAX*13),ord=[];let uA,n=0;
+function setup(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0)in vec3 P;layout(location=1)in vec2 S;layout(location=2)in vec4 U;layout(location=3)in vec4 C;uniform float A;out vec2 u;out vec4 c;
+void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);u=U.xy+q*U.zw;c=C;vec2 v=P.xy+(q-.5)*vec2(S.x,-S.y);gl_Position=vec4(v.x*2.4142/A,v.y*2.4142,0.,-P.z);}`));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in vec2 u;in vec4 c;uniform sampler2D T;out vec4 o;void main(){float a=texture(T,u,-.6).a*c.a;o=vec4(c.rgb*a,a);}`));
+  gl.linkProgram(p);gl.useProgram(p);uA=gl.getUniformLocation(p,'A');
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,out.byteLength,gl.DYNAMIC_DRAW);
+  [[3,0],[2,3],[4,5],[4,9]].forEach(([k,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,52,o*4);gl.vertexAttribDivisor(i,1)});
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
+let asp=1;
+let qual=1;
+function size(){const r=Math.min(devicePixelRatio||1,2)*qual;cv.width=innerWidth*r;cv.height=innerHeight*r;asp=innerWidth/innerHeight;if(gl)gl.viewport(0,0,cv.width,cv.height)}
+addEventListener('resize',size);size();
+const put=(x,y,z,h,U,r,g,b,a)=>{if(z>-1||a<.01)return;const o=n*13;buf[o]=x;buf[o+1]=y;buf[o+2]=z;buf[o+3]=h*U[4];buf[o+4]=h;buf[o+5]=U[0];buf[o+6]=U[1];buf[o+7]=U[2];buf[o+8]=U[3];buf[o+9]=r;buf[o+10]=g;buf[o+11]=b;buf[o+12]=a;n++};
+
+// ===== Управление =====
+// mode: gate (заставка) → heart (сердце) → inside (внутри)
+let mode='gate',yaw=0,vy=0,drag=null,moved=0,t=0,clock=0,insK=0,cur=null,li=0,DT=0;
+const cam={x:0,y:0,z:0},tgt={x:0,y:0,z:0};
+const dI=()=>Math.max(17,14.5/(.828*asp));
+function ui(){
+  $('gate').classList.toggle('off',mode!=='gate');$('nav').classList.toggle('off',mode==='gate'||t<8.5);
+  $('back').hidden=mode!=='inside';$('go').textContent=mode==='inside'?'Следующий язык':'Заглянуть внутрь';
+}
+function focus(w){
+  if(mode!=='inside'&&insK<.05)Object.assign(cam,{x:w.cx,y:w.cy,z:w.cz});
+  cur=w;li=w.w;seen.add(li);Object.assign(tgt,{x:w.cx,y:w.cy,z:w.cz});mode='inside';ui()}
+// уже показанные языки не повторяются, пока не пройдут все 38
+const seen=new Set();
+const fresh=()=>{if(seen.size>=WORDS.length){seen.clear();seen.add(li)}};
+function next(){fresh();let l=seen.size?li:-1;do l=(l+1)%WORDS.length;while(seen.has(l));focus(W[l])}
+function home(){mode='heart';ui()}
+function start(){if(mode!=='gate')return;mode='heart';t=2;ui()}
+$('open').onclick=()=>{start();music()};$('go').onclick=next;$('back').onclick=home;
+addEventListener('keydown',e=>{if(mode==='inside'){if(e.key==='Escape')home();if(e.key==='ArrowRight')next()}});
+// какое слово под пальцем
+function pick(px,py){let best=null,bd=1e9;fresh();const inHeart=mode==='heart';const H=innerHeight;
+  for(const w of W){if(!w.vz||w.vz>-4||w.a<.2||w===cur&&!inHeart)continue;
+    const q=H*1.2071/-w.vz,dx=Math.max(0,Math.abs(px-innerWidth/2-w.vx*q)-uv[w.w][4]*w.vs*q/2),dy=Math.max(0,Math.abs(py-H/2+w.vy*q)-w.vs*q*.3),m=Math.hypot(dx,dy),d=m-w.vz*.4;
+    if(m<22&&(!inHeart||!seen.has(w.w))&&d<bd){bd=d;best=w}}
+  if(!best&&inHeart&&Math.hypot(px-innerWidth/2,py-innerHeight*.36)<Math.min(innerWidth,innerHeight)*.45)best=W.find(w=>!seen.has(w.w));
+  return best}
+let ly=0;
+cv.onpointerdown=e=>{drag=e.clientX;ly=e.clientY;moved=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(drag===null)return;const dx=e.clientX-drag,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);drag=e.clientX;ly=e.clientY;
+  if(mode==='inside'){if(moved>8){const q=dI()/(innerHeight*1.2071);tgt.x=cl(tgt.x-dx*q,-34,34);tgt.y=cl(tgt.y+dy*q,-40,40);cam.x=mix(cam.x,tgt.x,.6);cam.y=mix(cam.y,tgt.y,.6);cur=null}}
+  else{vy=dx*.009;yaw+=vy}};
+cv.onpointerup=e=>{if(drag!==null&&moved<8&&t>8.5){const w=pick(e.clientX,e.clientY);if(w)focus(w)}drag=null};
+cv.onpointercancel=()=>drag=null;
+
+let shownCap='',capO=0;
+function caption(){
+  let p='',s='',end=false;
+  if(mode==='inside'){if(cur&&insK>.5)[p,s]=WORDS[cur.w]}
+  else if(mode==='heart'&&insK<.3){if(t>8.5){[p,s]=FINAL;end=true}else if(t>3)[p,s]=WORDS[t>5.6?2:0]}
+  const key=p+s;
+  if(key!==shownCap){capO=Math.max(0,capO-DT*4);if(capO===0){shownCap=key;cp.textContent=p;cs.textContent=s;cap.className=end?'end':''}}
+  else capO=Math.min(1,capO+DT*2.5);
+  cap.style.opacity=capO;
+}
+
+function frame(t,clock){
+  // интерфейс
+  const co=1-ss(2,2.5,t);$('code').style.opacity=co;$('code').style.visibility=co?'visible':'hidden';
+  if(co){const k=Math.min(SRC.length,5+(t*13|0));if(k!==shown){shown=k;$('code').innerHTML=SRC.slice(0,k).join('\n')}}
+  caption();
+  const ins=insK*insK*(3-2*insK);
+  const beat=Math.exp(-((clock*1.1%1)*7))+.6*Math.exp(-(((clock*1.1+.75)%1)*7));
+  $('hot').style.opacity=ins*.85+(1-ins)*.12*ss(8,10,t);
+  if(!gl)return;
+  // камера
+  const room=1-(innerHeight<480?150:225)/innerHeight,dH=Math.max(42/(.828*asp),38/(.828*Math.max(.35,room)));
+  const dist=Math.exp(mix(Math.log(dH),Math.log(dI()),ins));
+  const cx=cam.x*ins,cy=mix(-.5-(1-room)*.42*.828*dH,cam.y,ins),cz=cam.z*ins;
+  // поворот: полтора-два оборота, остановка анфас, плавное качание
+  if(drag===null){vy*=.94;yaw+=vy}
+  const e=cl((t-5)/6),turn=(1-(1-e)**2.2)*6.28318-6.28318;
+  const ry=turn+Math.sin(clock*.5)*.3*ss(10,12,t)+yaw,cr=Math.cos(ry),sr=Math.sin(ry);
+  const pul=1+.035*beat*ss(7,8.5,t)*(1-ins),X=Math.max(48,dH*.414*asp+14);
+  n=0;
+  for(const w of W){
+    const h=ss(5+w.d*1.5,6.9+w.d*1.5,t),lo=ss(2+w.d*2.4,2.8+w.d*2.4,t);
+    if(lo<=0)continue;
+    // поток
+    let sx=w.cx*1.3+w.v*(t-2);sx=((sx+X)%(2*X)+2*X)%(2*X)-X;
+    const px=(w.x*cr+w.z*sr)*pul,pz=(w.z*cr-w.x*sr)*pul,py=w.y*pul;
+    let x=mix(sx,px,h),y=mix(w.cy*.72-3,py,h),z=mix(w.cz*.6,pz,h);
+    x=mix(x,w.cx,ins);y=mix(y,w.cy,ins);z=mix(z,w.cz,ins);
+    let br=mix(.8,.36+.64*ss(-D,D,pz),h),a=lo*mix(.85,1,h);
+    br=mix(br,.62+.38*ss(-28,4,w.cz),ins);a=mix(a,.5+.3*ss(-28,-2,w.cz),ins);
+    br*=1+.18*Math.sin(clock*1.7+w.tw);
+    let s=w.s*mix(1,1.12,ins),[r,g,b]=w.c;
+    if(ins>0){r=mix(r,1,ins*.35);g=mix(g,.55,ins*.35);b=mix(b,.68,ins*.35)}
+    w.k+=((w===cur&&mode==='inside'?1:0)-w.k)*Math.min(1,DT*4);const k=w.k*ins;
+    if(k>.001){s=mix(s,1.55,k);a=mix(a,1,k);br=mix(br,1.1,k);r=mix(r,1,k);g=mix(g,1,k);b=mix(b,1,k)}
+    else if(ins>0&&cur&&w.cz>cur.cz-3&&Math.abs(w.cx-cam.x)<10&&Math.abs(w.cy-cam.y)<2.4)a*=1-.85*ins; // не закрывать выбранное слово
+    const vz=z-cz-dist;a*=1-ss(-9,-3,vz);w.vx=x-cx;w.vy=y-cy;w.vz=vz;w.vs=s*1.45;w.a=a;
+    put(x-cx,y-cy,vz,s*1.45,uv[w.w],r*br,g*br,b*br,a);
+  }
+  // гирлянда
+  const gk=ss(8,10,t)*(1-ins);
+  if(gk>0)for(const l of LAMPS){const z=l.z*cr-l.x*sr,on=.35+.65*(.5+.5*Math.sin(clock*2.4+l.p)),f=.25+.75*ss(-3,5,z);
+    const lx=(l.x*cr+l.z*sr)*pul-cx,ly=l.y*pul-cy,vz=z*pul-cz-dist+.4;
+    put(lx,ly,vz,3.1*on,dot,1,.66,.2,gk*f*.55*on);put(lx,ly,vz+.05,1.05,dot,1,.93,.7,gk*f*on)}
+  // снег: летит вокруг камеры
+  const sk=ss(2.2,4,t),far=dist+16,hh=far*.46,ww=hh*asp+4;
+  for(const f of FL){const z=mix(-dist*.32,-far,f.z),q=-z/far;
+    const y=1-((f.y+clock*.045*f.v/(.45+q))%1)*2,x=(f.x*2-1)+Math.sin(clock*.6*f.v+f.p)*.05;
+    put(x*ww*q*1.1,y*hh*q*1.08,z,f.s*(f.k?1.7:1.3)*Math.min(dist,62)/62,f.k?flake:dot,1,.95,.97,sk*(f.k?.7:.7))}
+  // сортировка от дальних к ближним
+  ord.length=n;for(let i=0;i<n;i++)ord[i]=i;ord.sort((a,b)=>buf[a*13+2]-buf[b*13+2]);
+  for(let i=0;i<n;i++){const o=ord[i]*13;for(let j=0;j<13;j++)out[i*13+j]=buf[o+j]}
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uA,asp);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,out,0,n*13);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
+}
+
+// ===== Музыка: музыкальная шкатулка =====
+let ac=null,tm=0,nxt=0,st=0,master;
+// Auld Lang Syne (народная), фа мажор: [нота, длительность в долях]
+const TUNE=[[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],
+[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3],[74,1],
+[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[74,1],[72,1.5],[69,.5],[69,1],[72,1],[74,3],[74,1],
+[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3],[60,1]];
+const F_=[53,57,60,65],C_=[48,55,58,64],B_=[46,53,58,62],A_=[53,57,60,63];
+// аккорды по половинам такта
+const HARM=[F_,F_,C_,C_,F_,A_,B_,B_,F_,F_,C_,C_,B_,C_,F_,F_,F_,F_,C_,C_,F_,A_,B_,B_,F_,F_,C_,C_,B_,C_,F_,F_];
+const BEAT=.74,SCORE=[[0,60,.13,2.4]];
+{let b=1;for(const[m,l]of TUNE){SCORE.push([b,m,.13,1.6+l*.7]);b+=l}
+HARM.forEach((c,h)=>[0,1,2,3].forEach(k=>SCORE.push([1+h*2+k*.5,c[k],k?.028:.055,k?1.6:3.2])));SCORE.sort((x,y)=>x[0]-y[0])}
+function bell(m,at,v,len){const f=440*2**((m-69)/12);[[1,1],[2,.25],[3.01,.1]].forEach(([k,g])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*k;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(v*g,at+.012);q.gain.exponentialRampToValueAtTime(.0001,at+len/k);o.connect(q).connect(master);o.start(at);o.stop(at+len)})}
+// один круг 64 доли; первая нота (затакт) звучит только при старте, дальше затактом служит последняя нота круга
+function sched(){for(;;){const[b,m,v,l]=SCORE[st],at=nxt+b*BEAT;if(at>ac.currentTime+.4)break;bell(m+12,at,v,l);if(++st>=SCORE.length){st=1;nxt+=64*BEAT}}}
+// Браузеры разрешают звук только после нажатия, поэтому музыка стартует с кнопки «Открыть»
+const track=new Audio(MUSIC);track.loop=true;track.preload='auto';let box=false;
+function music(){
+  // при первом нажатии готовим оба варианта: iPhone разрешает звук только в этот момент
+  if(!box&&!track.error)track.play().then(()=>{ac&&ac.suspend()}).catch(e=>{if(e.name==='NotSupportedError'||track.error){box=true;boxPlay()}});
+  else box=true;
+  boxPlay();
+}
+function boxPlay(){
+  if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    try{ac=new(window.AudioContext||webkitAudioContext)()}catch{return}
+    master=ac.createGain();master.gain.value=2;const d=ac.createDelay(1),f=ac.createGain();d.delayTime.value=.4;f.gain.value=.3;master.connect(ac.destination);master.connect(d);d.connect(f);f.connect(d);f.connect(ac.destination);
+    }
+  if(box&&!tm){st=0;nxt=ac.currentTime+.15;tm=setInterval(()=>ac.state==='running'&&sched(),100)}
+  if(!box&&!track.paused&&track.currentTime>0)return;
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const quiet=()=>{track.pause();ac&&ac.suspend().catch(()=>{})};
+// свернули страницу — пауза, вернулись — играет дальше
+document.addEventListener('visibilitychange',()=>{if(mode==='gate')return;document.hidden?quiet():music()});
+addEventListener('pointerdown',()=>{if(mode!=='gate')music()},true);
+
+// ===== Запуск =====
+const txt=WORDS.map(w=>w[0]).join('');
+Promise.race([Promise.all([document.fonts.load('italic 600 66px "Cormorant Garamond"',txt),document.fonts.load('500 30px Manrope','Как')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>{
+  if(gl){setup();atlas()}
+  let p=0,slow=0,cnt=0;
+  cv.addEventListener('webglcontextlost',e=>e.preventDefault());
+  cv.addEventListener('webglcontextrestored',()=>{setup();atlas();size()});
+  window.heartState=()=>({mode,t,insK,word:cur&&WORDS[cur.w][1]});
+  requestAnimationFrame(function go(now){
+    const dt=p?Math.min(.05,(now-p)/1000):0;p=now;
+    DT=still?1:dt;if(!still)clock+=dt;
+    if(mode==='gate')t=still?1.9:Math.min(1.9,t+dt);else{const b=t;t=still?20:Math.min(20,t+dt);if(b<8.5&&t>=8.5)ui()}
+    insK=cl(insK+(mode==='inside'?1:-1)*DT/1.5);
+    const q=1-Math.exp(-DT*3.5);for(const a of'xyz')cam[a]+=(tgt[a]-cam[a])*q;
+    // слабый телефон: снижаем разрешение, чтобы движение оставалось плавным
+    if(dt){slow+=dt;if(++cnt===45){if(slow/cnt>.03&&qual>.5){qual*=.8;size()}slow=cnt=0}}
+    frame(t,clock);requestAnimationFrame(go)});
+});
+}
+</script>
+</body>
+</html>
