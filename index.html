@@ -57,7 +57,68 @@ const MUSIC='music.m4a';
 // Признания во вступлении, пока собирается сердце (номера из списка WORDS, счёт с нуля), и сколько секунд держится каждое
 const INTRO=[0,2,3,9,5,6,8,7],HOLD=1.5,READY=2.8+INTRO.length*HOLD; // READY: сердце собрано, выходит поздравление
 const FINAL=['С Новым 2027 годом!','Я тебя люблю'];
-const WORDS=[['Я тебя люблю','Русский'],['Туро дӯст медорам','Тоҷикӣ'],['I love you','English'],['Je t’aime','Français'],['Te amo','Español'],['Ti amo','Italiano'],['Ich liebe dich','Deutsch'],['أحبك','العربية'],['愛してる','日本語'],['我爱你','中文'],['사랑해','한국어'],['دوستت دارم','فارسی'],['Seni seviyorum','Türkçe'],['Мен сені сүйемін','Қазақша'],['Men seni sevaman','O‘zbekcha'],['Мин сине яратам','Татарча'],['Səni sevirəm','Azərbaycanca'],['Ես քեզ սիրում եմ','Հայերեն'],['მიყვარხარ','ქართული'],['Eu te amo','Português'],['Kocham cię','Polski'],['Miluji tě','Čeština'],['Обичам те','Български'],['Te iubesc','Română'],['Szeretlek','Magyar'],['Σ’ αγαπώ','Ελληνικά'],['Jag älskar dig','Svenska'],['Jeg elsker deg','Norsk'],['Minä rakastan sinua','Suomi'],['Ma armastan sind','Eesti'],['Es tevi mīlu','Latviešu'],['Aš tave myliu','Lietuvių'],['Ik hou van jou','Nederlands'],['Nakupenda','Kiswahili'],['Aku cinta kamu','Indonesia'],['ฉันรักคุณ','ไทย'],['Я цябе кахаю','Беларуская'],['Я тебе кохаю','Українська']];
+const WORDS=[['Я тебя люблю','Русский'],['Туро дӯст медорам','Тоҷикӣ'],['I love you','English'],['Je t’aime','Français'],['Te amo','Español'],['Ti amo','Italiano'],['Ich liebe dich','Deutsch'],['أحبك','العربية'],['愛してる','日本語'],['我爱你','中文'],['사랑해','한국어'],['دوستت دارم','فارسی'],['Seni seviyorum','Türkçe'],['Мен сені сүйемін','Қазақша'],['Men seni sevaman','O‘zbekcha'],['Мин сине яратам','Татарча'],['Səni sevirəm','Azərbaycanca'],['Ես քեզ սիրում եմ','Հայերեն'],['მიყვარხარ','ქართული'],['Eu te amo','Português'],['Kocham cię','Polski'],['Miluji tě','Čeština'],['Обичам те','Български'],['Te iubesc','Română'],['Szeretlek','Magyar'],['Σ’ αγαπώ','Ελληνικά'],['Jag älskar dig','Svenska'],['Jeg elsker deg','Norsk'],['Minä rakastan sinua','Suomi'],['Ma armastan sind','Eesti'],['Es tevi mīlu','Latviešu'],['Aš tave myliu','Lietuvių'],['Ik hou van jou','Nederlands'],['Nakupenda','Kiswahili'],['Aku cinta kamu','Indonesia'],['ฉันรักคุณ','ไทย'],['Я цябе кахаю','Беларуская'],['Я тебе кохаю','Українська'],['मैं तुमसे प्यार करता हूँ','हिन्दी'],
+['میں تم سے پیار کرتا ہوں','اردو'],
+['আমি তোমাকে ভালোবাসি','বাংলা'],
+['Мен сени сүйөм','Кыргызча'],
+['Men seni söýýärin','Türkmençe'],
+['אני אוהב אותך','עברית'],
+['Anh yêu em','Tiếng Việt'],
+['Jeg elsker dig','Dansk'],
+['Волим те','Српски'],
+['Volim te','Hrvatski'],
+['Ľúbim ťa','Slovenčina'],
+['Би чамд хайртай','Монгол'],
+['Ljubim te','Slovenščina'],
+['Те сакам','Македонски'],
+['Të dua','Shqip'],
+['Ég elska þig','Íslenska'],
+['Gráim thú','Gaeilge'],
+['Dw i’n dy garu di','Cymraeg'],
+['T’estimo','Català'],
+['Maite zaitut','Euskara'],
+['Quérote','Galego'],
+['Inħobbok','Malti'],
+['Mahal kita','Filipino'],
+['Saya cintakan awak','Bahasa Melayu'],
+['நான் உன்னை காதலிக்கிறேன்','தமிழ்'],
+['నేను నిన్ను ప్రేమిస్తున్నాను','తెలుగు'],
+['ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ','ಕನ್ನಡ'],
+['ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','മലയാളം'],
+['ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ','ਪੰਜਾਬੀ'],
+['હું તને પ્રેમ કરું છું','ગુજરાતી'],
+['माझं तुझ्यावर प्रेम आहे','मराठी'],
+['म तिमीलाई माया गर्छु','नेपाली'],
+['මම ඔයාට ආදරෙයි','සිංහල'],
+['បងស្រឡាញ់អូន','ខ្មែរ'],
+['ຂ້ອຍຮັກເຈົ້າ','ລາວ'],
+['ချစ်တယ်','မြန်မာ'],
+['እወድሻለሁ','አማርኛ'],
+['Ek is lief vir jou','Afrikaans'],
+['Ngiyakuthanda','isiZulu'],
+['Ndiyakuthanda','isiXhosa'],
+['Mo nífẹ̀ẹ́ rẹ','Yorùbá'],
+['Ina son ki','Hausa'],
+['Waan ku jeclahay','Soomaali'],
+['Tiako ianao','Malagasy'],
+['Mi amas vin','Esperanto'],
+['Amo te','Latina'],
+['Aloha wau iā ʻoe','ʻŌlelo Hawaiʻi'],
+['E aroha ana ahau ki a koe','Te reo Māori'],
+['Ez ji te hez dikim','Kurdî'],
+['زه له تا سره مينه لرم','پښتو'],
+['مەن سېنى سۆيىمەن','ئۇيغۇرچە'],
+['Мин һине яратам','Башҡортса'],
+['Эпӗ сана юрататӑп','Чӑвашла'],
+['Суна хьо дукха еза','Нохчийн'],
+['Æз дæ уарзын','Ирон'],
+['Ech hunn dech gär','Lëtzebuergesch'],
+['Tha gaol agam ort','Gàidhlig'],
+['Da garan','Brezhoneg'],
+['Aku tresna kowe','Basa Jawa'],
+['Mwen renmen ou','Kreyòl ayisyen'],
+['Eg elski teg','Føroyskt'],
+['Ik hâld fan dy','Frysk']];
 const $=i=>document.getElementById(i),cv=$('gl'),cap=$('cap'),cp=cap.children[0],cs=cap.children[1];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
@@ -98,7 +159,7 @@ const N=1400,W=[],cum=[];let tot=0;
 for(let i=0;i<720;i++){const a=i/720*6.28318,b=(i+1)/720*6.28318;tot+=Math.abs(hx(a)*hy(b)-hx(b)*hy(a));cum.push(tot)}
 const pickT=()=>{const q=R()*tot;let i=0;while(cum[i]<q)i++;return(i+R())/720*6.28318};
 const PAL=[[1,.17,.33],[1,.17,.33],[.86,.07,.27],[1,.42,.56],[1,.62,.71],[1,.84,.88]];
-// языки раздаются поровну, перемешанными колодами по 38
+// языки раздаются поровну, перемешанными колодами
 let deck=[];const lang=i=>{if(i<WORDS.length)return i;if(!deck.length){deck=WORDS.map((_,k)=>k);for(let k=deck.length-1;k;k--){const j=R()*(k+1)|0;[deck[k],deck[j]]=[deck[j],deck[k]]}}return deck.pop()};
 for(let i=0;i<N;i++){
   const t=pickT(),r=Math.sqrt(R()),dep=R()<.8?1:R(),z=(R()<.5?-1:1)*D*Math.sqrt(1-r*r)*dep;
@@ -125,20 +186,24 @@ const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:fa
 // запасной вариант для устройств без 3D-графики: те же слова рисует обычный 2D-холст
 const c2=gl?null:cv.getContext('2d');let tints=[];
 const TC=[[1,.97,.98],[.75,.72,.74],[1,.84,.88],[1,.6,.7],[.7,.42,.5],[1,.4,.54],[.65,.25,.35],[1,.18,.34],[.72,.12,.25],[.45,.07,.16],[.85,.07,.27],[1,.68,.24],[1,.92,.7]];
-const CW=512,CH=102,AT=2048,uv=[];let dot,flake;
+const CW=512,CH=102,AT=2048,AH=Math.ceil((WORDS.length+2)/4)*CH,uv=[];let dot,flake;
 function atlas(){
-  const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=AT;c.height=AH;const g=c.getContext('2d');
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
   const cell=i=>[(i%4)*CW,(i/4|0)*CH];
+  {const q=document.createElement('canvas');q.width=q.height=48;const z=q.getContext('2d',{willReadFrequently:true});z.font='32px serif';z.textBaseline='top';
+    const ink=ch=>{z.clearRect(0,0,48,48);z.fillText(ch,4,4);return z.getImageData(0,0,48,48).data.join()};
+    const none=ink('\u{10FFFE}');WORDS.forEach(([t],i)=>{if(ink([...t][0])===none)bad.add(i)});
+    const ok=WORDS.map((_,i)=>i).filter(i=>!bad.has(i));if(bad.size)W.forEach((w,i)=>{if(bad.has(w.w))w.w=ok[i%ok.length]});bad.forEach(i=>seen.add(i))}
   WORDS.forEach(([t],i)=>{const[x,y]=cell(i);let f=66;const F=()=>g.font=`italic 600 ${f}px "Cormorant Garamond",Georgia,"Noto Serif",serif`;F();
     let w=g.measureText(t).width;if(w>CW-16){f*=(CW-16)/w;F();w=CW-16}
-    g.fillText(t,x+CW/2,y+CH/2);const p=w+12;uv[i]=[(x+CW/2-p/2)/AT,y/AT,p/AT,CH/AT,p/CH]});
+    g.fillText(t,x+CW/2,y+CH/2);const p=w+12;uv[i]=[(x+CW/2-p/2)/AT,y/AH,p/AT,CH/AH,p/CH]});
   let[x,y]=cell(WORDS.length);const G=g.createRadialGradient(x+51,y+51,0,x+51,y+51,48);
-  G.addColorStop(0,'#fff');G.addColorStop(.22,'#fffc');G.addColorStop(.45,'#fff4');G.addColorStop(1,'#fff0');g.fillStyle=G;g.fillRect(x,y,CH,CH);dot=[x/AT,y/AT,CH/AT,CH/AT,1];
+  G.addColorStop(0,'#fff');G.addColorStop(.22,'#fffc');G.addColorStop(.45,'#fff4');G.addColorStop(1,'#fff0');g.fillStyle=G;g.fillRect(x,y,CH,CH);dot=[x/AT,y/AH,CH/AT,CH/AH,1];
   [x,y]=cell(WORDS.length+1);g.save();g.translate(x+51,y+51);g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';
   for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-42);g.moveTo(-12,-36);g.lineTo(0,-25);g.lineTo(12,-36);g.moveTo(-9,-22);g.lineTo(0,-13);g.lineTo(9,-22);g.stroke();g.rotate(Math.PI/3)}g.restore();
-  flake=[x/AT,y/AT,CH/AT,CH/AT,1];
-  if(!gl){tints=TC.map(q=>{const k=document.createElement('canvas');k.width=k.height=AT/2;const h=k.getContext('2d');h.drawImage(c,0,0,AT/2,AT/2);h.globalCompositeOperation='source-in';h.fillStyle=`rgb(${q.map(v=>v*255|0)})`;h.fillRect(0,0,AT/2,AT/2);return k});return}
+  flake=[x/AT,y/AH,CH/AT,CH/AH,1];
+  if(!gl){tints=TC.map(q=>{const k=document.createElement('canvas');k.width=AT/2;k.height=AH/2;const h=k.getContext('2d');h.drawImage(c,0,0,AT/2,AH/2);h.globalCompositeOperation='source-in';h.fillStyle=`rgb(${q.map(v=>v*255|0)})`;h.fillRect(0,0,AT/2,AH/2);return k});return}
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -174,9 +239,9 @@ function ui(){
 function focus(w){
   if(mode!=='inside'&&insK<.05)Object.assign(cam,{x:w.cx,y:w.cy,z:w.cz});
   cur=w;li=w.w;seen.add(li);Object.assign(tgt,{x:w.cx,y:w.cy,z:w.cz});mode='inside';ui()}
-// уже показанные языки не повторяются, пока не пройдут все 38
-const seen=new Set();
-const fresh=()=>{if(seen.size>=WORDS.length){seen.clear();seen.add(li)}};
+// уже показанные языки не повторяются, пока не пройдут все
+const seen=new Set(),bad=new Set();
+const fresh=()=>{if(seen.size>=WORDS.length){seen.clear();bad.forEach(i=>seen.add(i));seen.add(li)}};
 function next(){fresh();let l=seen.size?li:-1;do l=(l+1)%WORDS.length;while(seen.has(l));focus(W[l])}
 function home(){mode='heart';ui()}
 function start(){if(mode!=='gate')return;mode='heart';t=2;ui()}
@@ -264,11 +329,11 @@ function frame(t,clock){
   // сортировка от дальних к ближним
   ord.length=n;for(let i=0;i<n;i++)ord[i]=i;ord.sort((a,b)=>buf[a*13+2]-buf[b*13+2]);
   for(let i=0;i<n;i++){const o=ord[i]*13;for(let j=0;j<13;j++)out[i*13+j]=buf[o+j]}
-  if(!gl){const w=cv.width,h=cv.height,A=AT/2;c2.clearRect(0,0,w,h);
+  if(!gl){const w=cv.width,h=cv.height,A=AT/2,B=AH/2;c2.clearRect(0,0,w,h);
     for(let i=0;i<n;i++){const o=i*13,k=1.2071*h/-out[o+2],pw=out[o+3]*k,ph=out[o+4]*k,x=w/2+out[o]*k-pw/2,y=h/2-out[o+1]*k-ph/2;
       if(x>w||y>h||x+pw<0||y+ph<0)continue;
       let b=0,bd=9;for(let j=0;j<TC.length;j++){const q=TC[j],d=(q[0]-out[o+9])**2+(q[1]-out[o+10])**2+(q[2]-out[o+11])**2;if(d<bd){bd=d;b=j}}
-      c2.globalAlpha=Math.min(1,out[o+12]);c2.drawImage(tints[b],out[o+5]*A,out[o+6]*A,out[o+7]*A,out[o+8]*A,x,y,pw,ph)}
+      c2.globalAlpha=Math.min(1,out[o+12]);c2.drawImage(tints[b],out[o+5]*A,out[o+6]*B,out[o+7]*A,out[o+8]*B,x,y,pw,ph)}
     return}
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uA,asp);
   gl.bufferSubData(gl.ARRAY_BUFFER,0,out,0,n*13);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
@@ -319,7 +384,7 @@ Promise.race([Promise.all([document.fonts.load('italic 600 66px "Cormorant Garam
   let p=0,slow=0,cnt=0;
   cv.addEventListener('webglcontextlost',e=>e.preventDefault());
   cv.addEventListener('webglcontextrestored',()=>{setup();atlas();size()});
-  window.heartState=()=>({mode,t,insK,word:cur&&WORDS[cur.w][1]});
+  window.heartState=()=>({langs:WORDS.length-bad.size,mode,t,insK,word:cur&&WORDS[cur.w][1]});
   requestAnimationFrame(function go(now){
     const dt=p?Math.min(.05,(now-p)/1000):0;p=now;
     DT=still?1:dt;if(!still)clock+=dt;
