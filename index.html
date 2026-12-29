@@ -54,6 +54,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#14000b;color:#fff;fon
 const MUSIC='music.m4a';
 
 // ===== Тексты: всё, что хочется поменять, лежит здесь =====
+// Признания во вступлении, пока собирается сердце (номера из списка WORDS, счёт с нуля), и сколько секунд держится каждое
+const INTRO=[0,2,3,4,5,6,8,7],HOLD=1.5,READY=2.8+INTRO.length*HOLD; // READY: сердце собрано, выходит поздравление
 const FINAL=['С Новым 2027 годом!','Я тебя люблю'];
 const WORDS=[['Я тебя люблю','Русский'],['Туро дӯст медорам','Тоҷикӣ'],['I love you','English'],['Je t’aime','Français'],['Te amo','Español'],['Ti amo','Italiano'],['Ich liebe dich','Deutsch'],['أحبك','العربية'],['愛してる','日本語'],['我爱你','中文'],['사랑해','한국어'],['دوستت دارم','فارسی'],['Seni seviyorum','Türkçe'],['Мен сені сүйемін','Қазақша'],['Men seni sevaman','O‘zbekcha'],['Мин сине яратам','Татарча'],['Səni sevirəm','Azərbaycanca'],['Ես քեզ սիրում եմ','Հայերեն'],['მიყვარხარ','ქართული'],['Eu te amo','Português'],['Kocham cię','Polski'],['Miluji tě','Čeština'],['Обичам те','Български'],['Te iubesc','Română'],['Szeretlek','Magyar'],['Σ’ αγαπώ','Ελληνικά'],['Jag älskar dig','Svenska'],['Jeg elsker deg','Norsk'],['Minä rakastan sinua','Suomi'],['Ma armastan sind','Eesti'],['Es tevi mīlu','Latviešu'],['Aš tave myliu','Lietuvių'],['Ik hou van jou','Nederlands'],['Nakupenda','Kiswahili'],['Aku cinta kamu','Indonesia'],['ฉันรักคุณ','ไทย'],['Я цябе кахаю','Беларуская'],['Я тебе кохаю','Українська']];
 const $=i=>document.getElementById(i),cv=$('gl'),cap=$('cap'),cp=cap.children[0],cs=cap.children[1];
@@ -166,7 +168,7 @@ let mode='gate',yaw=0,vy=0,drag=null,moved=0,t=0,clock=0,insK=0,cur=null,li=0,DT
 const cam={x:0,y:0,z:0},tgt={x:0,y:0,z:0};
 const dI=()=>Math.max(17,14.5/(.828*asp));
 function ui(){
-  $('gate').classList.toggle('off',mode!=='gate');$('nav').classList.toggle('off',mode==='gate'||t<8.5);
+  $('gate').classList.toggle('off',mode!=='gate');$('nav').classList.toggle('off',mode==='gate'||t<READY);
   $('back').hidden=mode!=='inside';$('go').textContent=mode==='inside'?'Следующий язык':'Заглянуть внутрь';
 }
 function focus(w){
@@ -192,14 +194,14 @@ cv.onpointerdown=e=>{drag=e.clientX;ly=e.clientY;moved=0;cv.setPointerCapture(e.
 cv.onpointermove=e=>{if(drag===null)return;const dx=e.clientX-drag,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);drag=e.clientX;ly=e.clientY;
   if(mode==='inside'){if(moved>8){const q=dI()/(innerHeight*1.2071);tgt.x=cl(tgt.x-dx*q,-34,34);tgt.y=cl(tgt.y+dy*q,-40,40);cam.x=mix(cam.x,tgt.x,.6);cam.y=mix(cam.y,tgt.y,.6);cur=null}}
   else{vy=dx*.009;yaw+=vy}};
-cv.onpointerup=e=>{if(drag!==null&&moved<8&&t>8.5){const w=pick(e.clientX,e.clientY);if(w)focus(w)}drag=null};
+cv.onpointerup=e=>{if(drag!==null&&moved<8&&t>READY){const w=pick(e.clientX,e.clientY);if(w)focus(w)}drag=null};
 cv.onpointercancel=()=>drag=null;
 
 let shownCap='',capO=0;
 function caption(){
   let p='',s='',end=false;
   if(mode==='inside'){if(cur&&insK>.5)[p,s]=WORDS[cur.w]}
-  else if(mode==='heart'&&insK<.3){if(t>8.5){[p,s]=FINAL;end=true}else if(t>3)[p,s]=WORDS[t>5.6?2:0]}
+  else if(mode==='heart'&&insK<.3){if(t>=READY){[p,s]=FINAL;end=true}else if(t>2.8)[p,s]=WORDS[INTRO[Math.min(INTRO.length-1,(t-2.8)/HOLD|0)]]}
   const key=p+s;
   if(key!==shownCap){capO=Math.max(0,capO-DT*4);if(capO===0){shownCap=key;cp.textContent=p;cs.textContent=s;cap.className=end?'end':''}}
   else capO=Math.min(1,capO+DT*2.5);
@@ -213,7 +215,7 @@ function frame(t,clock){
   caption();
   const ins=insK*insK*(3-2*insK);
   const beat=Math.exp(-((clock*1.1%1)*7))+.6*Math.exp(-(((clock*1.1+.75)%1)*7));
-  $('hot').style.opacity=ins*.85+(1-ins)*.12*ss(8,10,t);
+  $('hot').style.opacity=ins*.85+(1-ins)*.12*ss(READY-1,READY+1,t);
   if(!gl&&!c2)return;
   // камера
   const room=1-(innerHeight<480?150:225)/innerHeight,dH=Math.max(42/(.828*asp),38/(.828*Math.max(.35,room)));
@@ -221,17 +223,21 @@ function frame(t,clock){
   const cx=cam.x*ins,cy=mix(-.5-(1-room)*.42*.828*dH,cam.y,ins),cz=cam.z*ins;
   // поворот: полтора-два оборота, остановка анфас, плавное качание
   if(drag===null){vy*=.94;yaw+=vy}
-  const e=cl((t-5)/6),turn=(1-(1-e)**2.2)*6.28318-6.28318;
-  const ry=turn+Math.sin(clock*.5)*.3*ss(10,12,t)+yaw,cr=Math.cos(ry),sr=Math.sin(ry);
-  const pul=1+.035*beat*ss(7,8.5,t)*(1-ins),X=Math.max(48,dH*.414*asp+14);
+  const e=cl((t-4.5)/(READY-2.5)),turn=(1-(1-e)**2.2)*6.28318-6.28318;
+  const ry=turn+Math.sin(clock*.5)*.3*ss(READY-1,READY+1.5,t)+yaw,cr=Math.cos(ry),sr=Math.sin(ry);
+  const pul=1+.035*beat*ss(READY-.6,READY+.4,t)*(1-ins),X=Math.max(48,dH*.414*asp+14);
   n=0;
   for(const w of W){
-    const h=ss(5+w.d*1.5,6.9+w.d*1.5,t),lo=ss(2+w.d*2.4,2.8+w.d*2.4,t);
+    // вступление: слова сходят с потока на спираль и заполняют сердце снизу вверх
+    const g0=4+(cl((w.y+17)/33)*.72+w.d*.28)*(READY-7.2),u=cl((t-g0)/3),h=u*u*(3-2*u),lo=ss(2+w.d*2.4,2.8+w.d*2.4,t);
     if(lo<=0)continue;
     // поток
     let sx=w.cx*1.3+w.v*(t-2);sx=((sx+X)%(2*X)+2*X)%(2*X)-X;
     const px=(w.x*cr+w.z*sr)*pul,pz=(w.z*cr-w.x*sr)*pul,py=w.y*pul;
-    let x=mix(sx,px,h),y=mix(w.cy*.72-3,py,h),z=mix(w.cz*.6,pz,h);
+    let x=px,y=py,z=pz;
+    if(u<1){const k=(1-u)**2,a=k*5.2,c=Math.cos(a),q=Math.sin(a),R0=Math.hypot(px,pz)||1,m=1+k*(9+R0*.5)/R0,on=ss(0,.55,u);
+      const vx=(px*c+pz*q)*m,vz2=(pz*c-px*q)*m;
+      x=mix(sx,vx,on);y=mix(w.cy*.72-3,py-k*7,on);z=mix(w.cz*.6,vz2,on)}
     x=mix(x,w.cx,ins);y=mix(y,w.cy,ins);z=mix(z,w.cz,ins);
     let br=mix(.8,.36+.64*ss(-D,D,pz),h),a=lo*mix(.85,1,h);
     br=mix(br,.62+.38*ss(-28,4,w.cz),ins);a=mix(a,.5+.3*ss(-28,-2,w.cz),ins);
@@ -241,11 +247,12 @@ function frame(t,clock){
     w.k+=((w===cur&&mode==='inside'?1:0)-w.k)*Math.min(1,DT*4);const k=w.k*ins;
     if(k>.001){s=mix(s,1.55,k);a=mix(a,1,k);br=mix(br,1.1,k);r=mix(r,1,k);g=mix(g,1,k);b=mix(b,1,k)}
     else if(ins>0&&cur&&w.cz>cur.cz-3&&Math.abs(w.cx-cam.x)<10&&Math.abs(w.cy-cam.y)<2.4)a*=1-.85*ins; // не закрывать выбранное слово
+    const fl=u>.55&&u<1?Math.sin((u-.55)/.45*Math.PI)*.75*(1-ins):0;if(fl){r=mix(r,1,fl);g=mix(g,.9,fl);b=mix(b,.86,fl);br=mix(br,1,fl)}
     const vz=z-cz-dist;a*=1-ss(-9,-3,vz);w.vx=x-cx;w.vy=y-cy;w.vz=vz;w.vs=s*1.45;w.a=a;
     put(x-cx,y-cy,vz,s*1.45,uv[w.w],r*br,g*br,b*br,a);
   }
   // гирлянда
-  const gk=ss(8,10,t)*(1-ins);
+  const gk=ss(READY-.4,READY+1.4,t)*(1-ins);
   if(gk>0)for(const l of LAMPS){const z=l.z*cr-l.x*sr,on=.35+.65*(.5+.5*Math.sin(clock*2.4+l.p)),f=.25+.75*ss(-3,5,z);
     const lx=(l.x*cr+l.z*sr)*pul-cx,ly=l.y*pul-cy,vz=z*pul-cz-dist+.4;
     put(lx,ly,vz,3.1*on,dot,1,.66,.2,gk*f*.55*on);put(lx,ly,vz+.05,1.05,dot,1,.93,.7,gk*f*on)}
@@ -316,7 +323,7 @@ Promise.race([Promise.all([document.fonts.load('italic 600 66px "Cormorant Garam
   requestAnimationFrame(function go(now){
     const dt=p?Math.min(.05,(now-p)/1000):0;p=now;
     DT=still?1:dt;if(!still)clock+=dt;
-    if(mode==='gate')t=still?1.9:Math.min(1.9,t+dt);else{const b=t;t=still?20:Math.min(20,t+dt);if(b<8.5&&t>=8.5)ui()}
+    if(mode==='gate')t=still?1.9:Math.min(1.9,t+dt);else{const b=t;t=still?30:Math.min(30,t+dt);if(b<READY&&t>=READY)ui()}
     insK=cl(insK+(mode==='inside'?1:-1)*DT/1.5);
     const q=1-Math.exp(-DT*3.5);for(const a of'xyz')cam[a]+=(tgt[a]-cam[a])*q;
     // слабый телефон: снижаем разрешение, чтобы движение оставалось плавным
