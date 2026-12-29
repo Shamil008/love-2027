@@ -120,6 +120,9 @@ const FL=[];for(let i=0;i<170;i++)FL.push({x:R(),y:R(),z:R(),s:.22+R()*.5,v:.6+R
 
 // ===== WebGL =====
 const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
+// запасной вариант для устройств без 3D-графики: те же слова рисует обычный 2D-холст
+const c2=gl?null:cv.getContext('2d');let tints=[];
+const TC=[[1,.97,.98],[.75,.72,.74],[1,.84,.88],[1,.6,.7],[.7,.42,.5],[1,.4,.54],[.65,.25,.35],[1,.18,.34],[.72,.12,.25],[.45,.07,.16],[.85,.07,.27],[1,.68,.24],[1,.92,.7]];
 const CW=512,CH=102,AT=2048,uv=[];let dot,flake;
 function atlas(){
   const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');
@@ -133,6 +136,7 @@ function atlas(){
   [x,y]=cell(WORDS.length+1);g.save();g.translate(x+51,y+51);g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';
   for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-42);g.moveTo(-12,-36);g.lineTo(0,-25);g.lineTo(12,-36);g.moveTo(-9,-22);g.lineTo(0,-13);g.lineTo(9,-22);g.stroke();g.rotate(Math.PI/3)}g.restore();
   flake=[x/AT,y/AT,CH/AT,CH/AT,1];
+  if(!gl){tints=TC.map(q=>{const k=document.createElement('canvas');k.width=k.height=AT/2;const h=k.getContext('2d');h.drawImage(c,0,0,AT/2,AT/2);h.globalCompositeOperation='source-in';h.fillStyle=`rgb(${q.map(v=>v*255|0)})`;h.fillRect(0,0,AT/2,AT/2);return k});return}
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -210,7 +214,7 @@ function frame(t,clock){
   const ins=insK*insK*(3-2*insK);
   const beat=Math.exp(-((clock*1.1%1)*7))+.6*Math.exp(-(((clock*1.1+.75)%1)*7));
   $('hot').style.opacity=ins*.85+(1-ins)*.12*ss(8,10,t);
-  if(!gl)return;
+  if(!gl&&!c2)return;
   // камера
   const room=1-(innerHeight<480?150:225)/innerHeight,dH=Math.max(42/(.828*asp),38/(.828*Math.max(.35,room)));
   const dist=Math.exp(mix(Math.log(dH),Math.log(dI()),ins));
@@ -253,6 +257,12 @@ function frame(t,clock){
   // сортировка от дальних к ближним
   ord.length=n;for(let i=0;i<n;i++)ord[i]=i;ord.sort((a,b)=>buf[a*13+2]-buf[b*13+2]);
   for(let i=0;i<n;i++){const o=ord[i]*13;for(let j=0;j<13;j++)out[i*13+j]=buf[o+j]}
+  if(!gl){const w=cv.width,h=cv.height,A=AT/2;c2.clearRect(0,0,w,h);
+    for(let i=0;i<n;i++){const o=i*13,k=1.2071*h/-out[o+2],pw=out[o+3]*k,ph=out[o+4]*k,x=w/2+out[o]*k-pw/2,y=h/2-out[o+1]*k-ph/2;
+      if(x>w||y>h||x+pw<0||y+ph<0)continue;
+      let b=0,bd=9;for(let j=0;j<TC.length;j++){const q=TC[j],d=(q[0]-out[o+9])**2+(q[1]-out[o+10])**2+(q[2]-out[o+11])**2;if(d<bd){bd=d;b=j}}
+      c2.globalAlpha=Math.min(1,out[o+12]);c2.drawImage(tints[b],out[o+5]*A,out[o+6]*A,out[o+7]*A,out[o+8]*A,x,y,pw,ph)}
+    return}
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uA,asp);
   gl.bufferSubData(gl.ARRAY_BUFFER,0,out,0,n*13);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
 }
@@ -298,7 +308,7 @@ addEventListener('pointerdown',()=>{if(mode!=='gate')music()},true);
 // ===== Запуск =====
 const txt=WORDS.map(w=>w[0]).join('');
 Promise.race([Promise.all([document.fonts.load('italic 600 66px "Cormorant Garamond"',txt),document.fonts.load('500 30px Manrope','Как')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>{
-  if(gl){setup();atlas()}
+  if(gl)setup();atlas();
   let p=0,slow=0,cnt=0;
   cv.addEventListener('webglcontextlost',e=>e.preventDefault());
   cv.addEventListener('webglcontextrestored',()=>{setup();atlas();size()});
